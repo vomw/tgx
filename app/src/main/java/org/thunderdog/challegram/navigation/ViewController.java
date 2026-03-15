@@ -1541,7 +1541,7 @@ public abstract class ViewController<T> implements Future<View>, ThemeChangeList
   @UiThread
   public final void openUpdateAlert (CharSequence text) {
     // Disable forced update alert
-    if (!Td.isEmpty(text)) {
+    if (!StringUtils.isEmpty(text)) {
       openAlert(R.string.AppName, text);
     }
   }
