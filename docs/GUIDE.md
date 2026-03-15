@@ -293,7 +293,7 @@ Each `ViewController` instance contains a reference to the root `BaseActivity` a
 
 Whenever you want to create a new screen, you'll need to:
 1. Add a unique controller identifier to `ids.xml` with the `controller_` prefix;
-2. Create a new class inside the `org.thunderdog.challegram.ui` package, inherit `ViewController<T>` or any of its children, and override needed methods that will describe the `ViewController`;
+2. Create a new class inside the `io.github.vomw.im.ui` package, inherit `ViewController<T>` or any of its children, and override needed methods that will describe the `ViewController`;
 3. From the entry point, such as `onClick`, `onTouchEvent` or wherever else, you have to create its instance, set arguments (optionally), and call `NavigationController`'s `navigateTo` method.
 
 ##### `ViewController` lifecycle
@@ -507,9 +507,9 @@ Here're some of the modules / packages that could be done in future:
 
 1. `theme`: handles everything related to colors and themes;
 2. `language`: handles everything related to languages;
-3. `text`: similar to `org.thunderdog.challegram.util.text`, but without explicit references to `TdApi`, `Tdlib`, other `org.thunderdog.challegram.*` packages and other things irrelevant to `Text` that could be made abstract;
-4. `leveldb`: **Telegram X**'s java layer for working with **LevelDB** (see `org.thunderdog.challegram.tool.LevelDB`);
-5. `telegram`: similar to `org.thunderdog.challegram.telegram`, handling everything related to `TDLib`: instances, caching objects, etc;
+3. `text`: similar to `io.github.vomw.im.util.text`, but without explicit references to `TdApi`, `Tdlib`, other `io.github.vomw.im.*` packages and other things irrelevant to `Text` that could be made abstract;
+4. `leveldb`: **Telegram X**'s java layer for working with **LevelDB** (see `io.github.vomw.im.tool.LevelDB`);
+5. `telegram`: similar to `io.github.vomw.im.telegram`, handling everything related to `TDLib`: instances, caching objects, etc;
 6. `navigation`: all navigation-related and `ViewController` logic, that could be very useful for any other non-Telegram-related projects.
 
 ### 10.4: Move more things into contexts

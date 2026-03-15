@@ -19,15 +19,15 @@ package tgx.td
 import androidx.collection.LongSparseArray
 import androidx.collection.set
 import org.drinkless.tdlib.TdApi.*
-import org.thunderdog.challegram.R
-import org.thunderdog.challegram.core.Lang
-import org.thunderdog.challegram.data.TD
-import org.thunderdog.challegram.data.TGWebPage
-import org.thunderdog.challegram.tool.Strings
+import io.github.vomw.im.R
+import io.github.vomw.im.core.Lang
+import io.github.vomw.im.data.TD
+import io.github.vomw.im.data.TGWebPage
+import io.github.vomw.im.tool.Strings
 import tgx.td.data.MessageWithProperties
 import kotlin.contracts.ExperimentalContracts
 
-// Use this file only for temporary methods that depend on org.thunderdog.challegram.*
+// Use this file only for temporary methods that depend on io.github.vomw.im.*
 // Or some legacy methods that come from the legacy TD.java file
 
 enum class MediaType {

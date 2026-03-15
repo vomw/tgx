@@ -41,7 +41,7 @@ val config = extra["config"] as ApplicationConfig
 
 //noinspection WrongGradleMethod
 android {
-  namespace = "org.thunderdog.challegram"
+  namespace = "io.github.vomw.im"
 
   lint {
     disable += "MissingTranslation"
@@ -55,7 +55,7 @@ android {
   }
 
   defaultConfig {
-    applicationId = config.applicationId
+    applicationId = "io.github.vomw.im"
     targetSdk = config.targetSdkVersion
     multiDexEnabled = true
 

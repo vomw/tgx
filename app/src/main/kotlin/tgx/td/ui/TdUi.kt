@@ -27,13 +27,13 @@ import android.widget.Toast
 import androidx.collection.SparseArrayCompat
 import me.vkryl.core.lambda.RunnableBool
 import org.drinkless.tdlib.TdApi.*
-import org.thunderdog.challegram.R
-import org.thunderdog.challegram.core.Lang
-import org.thunderdog.challegram.navigation.ViewController
-import org.thunderdog.challegram.navigation.ViewController.OptionColor
-import org.thunderdog.challegram.telegram.Tdlib
-import org.thunderdog.challegram.theme.ThemeDelegate
-import org.thunderdog.challegram.tool.UI
+import io.github.vomw.im.R
+import io.github.vomw.im.core.Lang
+import io.github.vomw.im.navigation.ViewController
+import io.github.vomw.im.navigation.ViewController.OptionColor
+import io.github.vomw.im.telegram.Tdlib
+import io.github.vomw.im.theme.ThemeDelegate
+import io.github.vomw.im.tool.UI
 import tgx.td.assertReportSponsoredResult_79c7a88e
 import tgx.td.unsupported
 

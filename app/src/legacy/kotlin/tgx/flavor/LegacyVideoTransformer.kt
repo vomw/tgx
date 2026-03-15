@@ -19,11 +19,11 @@ import com.otaliastudios.transcoder.source.UriDataSource
 import com.otaliastudios.transcoder.strategy.*
 import kotlinx.coroutines.Runnable
 import me.vkryl.core.lambda.RunnableData
-import org.thunderdog.challegram.Log
-import org.thunderdog.challegram.U
-import org.thunderdog.challegram.filegen.VideoGen
-import org.thunderdog.challegram.filegen.VideoGenerationInfo
-import org.thunderdog.challegram.unsorted.Settings
+import io.github.vomw.im.Log
+import io.github.vomw.im.U
+import io.github.vomw.im.filegen.VideoGen
+import io.github.vomw.im.filegen.VideoGenerationInfo
+import io.github.vomw.im.unsorted.Settings
 import java.io.File
 
 @RequiresApi(Build.VERSION_CODES.JELLY_BEAN_MR2)

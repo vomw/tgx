@@ -33,7 +33,7 @@
     "project_id" : "9105385871708486477",
     "app_id" : "101754199",
     "api_key" : "DgEDAJ2fXpaebqOQWzf3nRYQuF0u9obUw+KffFVFQFwM2dROO1Kmhd/8B2PkMRQKslxdzWdVVc+UcIw/VpTzznY5imzxK5aJ/8fa8Q==",
-    "package_name" : "org.thunderdog.challegram"
+    "package_name" : "io.github.vomw.im"
   },
   "oauth_client" : {
     "client_id" : "101754199",
@@ -41,7 +41,7 @@
   },
   "app_info" : {
     "app_id" : "101754199",
-    "package_name" : "org.thunderdog.challegram"
+    "package_name" : "io.github.vomw.im"
   },
   "service" : {
     "analytics" : {
@@ -79,12 +79,12 @@
   "configuration_version" : "3.0",
   "appInfos" : [
     {
-      "package_name" : "org.thunderdog.challegram",
+      "package_name" : "io.github.vomw.im",
       "client" : {
         "app_id" : "101754199"
       },
       "app_info" : {
-        "package_name" : "org.thunderdog.challegram",
+        "package_name" : "io.github.vomw.im",
         "app_id" : "101754199"
       },
       "oauth_client" : {

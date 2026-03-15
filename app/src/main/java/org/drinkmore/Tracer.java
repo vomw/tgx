@@ -19,13 +19,13 @@ import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 
 import org.drinkless.tdlib.TdApi;
-import org.thunderdog.challegram.Log;
-import org.thunderdog.challegram.N;
-import org.thunderdog.challegram.data.TD;
-import org.thunderdog.challegram.telegram.Tdlib;
-import org.thunderdog.challegram.telegram.TdlibAccount;
-import org.thunderdog.challegram.unsorted.Settings;
-import org.thunderdog.challegram.util.Crash;
+import io.github.vomw.im.Log;
+import io.github.vomw.im.N;
+import io.github.vomw.im.data.TD;
+import io.github.vomw.im.telegram.Tdlib;
+import io.github.vomw.im.telegram.TdlibAccount;
+import io.github.vomw.im.unsorted.Settings;
+import io.github.vomw.im.util.Crash;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

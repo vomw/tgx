@@ -1,7 +1,7 @@
 package tgx.flavor;
 
-import org.thunderdog.challegram.BuildConfig;
-import org.thunderdog.challegram.N;
+import io.github.vomw.im.BuildConfig;
+import io.github.vomw.im.N;
 
 public class NLoader {
   private static boolean loaded;

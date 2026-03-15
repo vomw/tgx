@@ -4825,7 +4825,7 @@
   <string name="OpenPreviewInSecretChatActionBrowser">Open in browser</string>
 
   <string name="SubscribeToBeta">Subscribe to beta updates</string>
-  <string name="url_betaSubscription">https://play.google.com/apps/testing/org.thunderdog.challegram</string>
+  <string name="url_betaSubscription">https://play.google.com/apps/testing/io.github.vomw.im</string>
 
   <string name="NotificationsMode">Show notifications from</string>
   <string name="NotificationsModeAll">All accounts</string>

@@ -126,7 +126,7 @@
   </queries>
 
   <application
-    android:name="org.thunderdog.challegram.BaseApplication"
+    android:name="io.github.vomw.im.BaseApplication"
     android:allowBackup="false"
     android:fullBackupContent="false"
     android:hardwareAccelerated="true"
@@ -190,7 +190,7 @@
     </service>
 
     <provider
-      android:name="org.thunderdog.challegram.sync.StubProvider"
+      android:name="io.github.vomw.im.sync.StubProvider"
       android:authorities="${applicationId}.sync.provider"
       android:exported="false"
       android:syncable="true" />
@@ -218,7 +218,7 @@
     </service>
 
     <service
-      android:name="org.thunderdog.challegram.sync.SyncService"
+      android:name="io.github.vomw.im.sync.SyncService"
       android:exported="true">
       <intent-filter>
         <action android:name="android.content.SyncAdapter" />
@@ -274,8 +274,8 @@
       android:name=".receiver.TGAutoMessageReceiver"
       android:exported="false">
       <intent-filter>
-        <action android:name="org.thunderdog.challegram.ACTION_MESSAGE_REPLY" />
-        <action android:name="org.thunderdog.challegram.ACTION_MESSAGE_HEARD" />
+        <action android:name="io.github.vomw.im.ACTION_MESSAGE_REPLY" />
+        <action android:name="io.github.vomw.im.ACTION_MESSAGE_HEARD" />
       </intent-filter>
     </receiver>
     <receiver
@@ -302,9 +302,9 @@
       android:enabled="true"
       android:exported="false">
       <intent-filter>
-        <action android:name="org.thunderdog.challegram.END_CALL" />
-        <action android:name="org.thunderdog.challegram.DECLINE_CALL" />
-        <action android:name="org.thunderdog.challegram.ANSWER_CALL" />
+        <action android:name="io.github.vomw.im.END_CALL" />
+        <action android:name="io.github.vomw.im.DECLINE_CALL" />
+        <action android:name="io.github.vomw.im.ANSWER_CALL" />
       </intent-filter>
     </receiver>
 
@@ -314,11 +314,11 @@
       android:exported="false"
       android:enabled="true">
       <intent-filter>
-        <action android:name="org.thunderdog.challegram.ACTION_PLAY_SKIP_PREVIOUS" />
-        <action android:name="org.thunderdog.challegram.ACTION_PLAY_SKIP_NEXT" />
-        <action android:name="org.thunderdog.challegram.ACTION_PLAY_STOP" />
-        <action android:name="org.thunderdog.challegram.ACTION_PLAY_PLAY" />
-        <action android:name="org.thunderdog.challegram.ACTION_PLAY_PAUSE" />
+        <action android:name="io.github.vomw.im.ACTION_PLAY_SKIP_PREVIOUS" />
+        <action android:name="io.github.vomw.im.ACTION_PLAY_SKIP_NEXT" />
+        <action android:name="io.github.vomw.im.ACTION_PLAY_STOP" />
+        <action android:name="io.github.vomw.im.ACTION_PLAY_PLAY" />
+        <action android:name="io.github.vomw.im.ACTION_PLAY_PAUSE" />
       </intent-filter>
     </receiver>
 
@@ -336,7 +336,7 @@
       android:enabled="true"
       android:exported="false">
       <intent-filter>
-        <action android:name="org.thunderdog.challegram.ACTION_STOP_LOCATION" />
+        <action android:name="io.github.vomw.im.ACTION_STOP_LOCATION" />
       </intent-filter>
     </receiver>
 
