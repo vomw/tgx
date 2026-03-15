@@ -145,9 +145,11 @@ public class AvatarPlaceholder {
   public void draw (Canvas c, float centerX, float centerY, float alpha, float radiusPx, boolean drawCircle) {
     if (alpha <= 0f)
       return;
-    if (drawCircle) {
-      c.drawCircle(centerX, centerY, radiusPx, Paints.fillingPaint(ColorUtils.alphaColor(alpha, metadata.accentColor.getPrimaryColor())));
-    }
+    float left = centerX - radiusPx;
+    float top = centerY - radiusPx;
+    float right = centerX + radiusPx;
+    float bottom = centerY + radiusPx;
+    c.drawRect(left, top, right, bottom, Paints.fillingPaint(ColorUtils.alphaColor(alpha, metadata.accentColor.getPrimaryColor())));
     if (letters != null) {
       int currentRadiusPx = Screen.dp(this.radius);
       float scale = radiusPx < currentRadiusPx ? radiusPx / (float) currentRadiusPx : 1f;

@@ -162,9 +162,7 @@ public class AvatarView extends View implements Destroyable, TdlibCache.UserData
     final int bottom = getMeasuredHeight() - getPaddingBottom();
 
     receiver.setBounds(left, top, right, bottom);
-    if (needRounds()) {
-      receiver.setRadius(Math.min(receiver.getWidth(), receiver.getHeight()) / 2);
-    }
+    receiver.setRadius(0);
     if (needFull()) {
       preview.copyBounds(receiver);
     }
@@ -370,13 +368,7 @@ public class AvatarView extends View implements Destroyable, TdlibCache.UserData
   }
 
   private void drawPlaceholder (Canvas c, @ColorInt int color) {
-    if (needRounds()) {
-      c.drawCircle(receiver.centerX(), receiver.centerY(), receiver.getRadius(), Paints.fillingPaint(
-        color
-      ));
-    } else {
-      c.drawRect(receiver.getLeft(), receiver.getTop(), receiver.getRight(), receiver.getBottom(), Paints.fillingPaint(color));
-    }
+    c.drawRect(receiver.getLeft(), receiver.getTop(), receiver.getRight(), receiver.getBottom(), Paints.fillingPaint(color));
   }
 
   @Override
