@@ -15,13 +15,37 @@ def replace_in_file(file_path, old_str, new_string):
         print(f"Error processing {file_path}: {e}")
     return False
 
+def fix_buildSrc_paths(new_package):
+    print("Fixing hardcoded paths in buildSrc...")
+    new_path_part = new_package.replace('.', '/')
+    
+    tasks_to_fix = [
+        "buildSrc/src/main/kotlin/tgx/gradle/task/CheckEmojiKeyboardTask.kt",
+        "buildSrc/src/main/kotlin/tgx/gradle/task/GenerateResourcesAndThemesTask.kt"
+    ]
+    
+    for task_file in tasks_to_fix:
+        if os.path.exists(task_file):
+            print(f"Patching {task_file}")
+            with open(task_file, 'r', encoding='utf-8', errors='ignore') as f:
+                content = f.read()
+            
+            # This is fragile, but necessary given the hardcoded paths
+            content = content.replace("app/src/main/java/io/github/vomw/im/", f"app/src/main/java/{new_path_part}/")
+            content = content.replace("app/src/main/java/org/thunderdog/challegram/", f"app/src/main/java/{new_path_part}/")
+
+            with open(task_file, 'w', encoding='utf-8') as f:
+                f.write(content)
+
 def rename_package(old_packages, new_package):
     print(f"Renaming packages {old_packages} to {new_package}...")
     
-    # Define file types to process
+    # First, fix hardcoded paths in buildSrc tasks
+    fix_buildSrc_paths(new_package)
+
     extensions_to_process = ('.java', '.kt', '.xml', '.gradle', '.kts', '.pro', '.json', '.sh', '.c', '.cpp', '.h', '.cmake')
     
-    # First, move all directories
+    # Move all directories
     for old_package in old_packages:
         print(f"Processing directory moves for old package: {old_package}")
         old_path_rel = old_package.replace('.', os.sep)
@@ -40,8 +64,6 @@ def rename_package(old_packages, new_package):
                 new_dir = os.path.join(source_root, new_path_rel)
                 print(f"Moving source files: {old_dir} -> {new_dir}")
                 
-                # To prevent "shutil.Error: Cannot move a directory into itself",
-                # we use a temporary directory for the move.
                 temp_dir = old_dir + '__temp__'
                 if os.path.exists(temp_dir):
                     shutil.rmtree(temp_dir)
@@ -52,7 +74,6 @@ def rename_package(old_packages, new_package):
                 
                 shutil.move(temp_dir, new_dir)
 
-                # Cleanup old parent directories
                 parts = old_path_rel.split(os.sep)
                 for i in range(len(parts), 0, -1):
                     parent_to_check = os.path.join(source_root, *parts[:i])
@@ -60,7 +81,7 @@ def rename_package(old_packages, new_package):
                         os.rmdir(parent_to_check)
                         print(f"Removed empty directory: {parent_to_check}")
 
-    # Second, replace all strings
+    # Replace all strings
     for old_package in old_packages:
         print(f"Processing string replacements for old package: {old_package}")
         for root, dirs, files in os.walk('.'):
@@ -78,6 +99,11 @@ if __name__ == "__main__":
         print("Usage: python rename_package.py <old_packages_comma_separated> <new_package>")
         sys.exit(1)
     
-    old_pkgs = sys.argv[1].split(',')
+    old_pkgs_str = sys.argv[1]
+    # Ensure both historical packages are always included
+    old_pkgs = set(old_pkgs_str.split(','))
+    old_pkgs.add("io.github.vomw.im")
+    old_pkgs.add("org.thunderdog.challegram")
+
     new_pkg = sys.argv[2]
-    rename_package(old_pkgs, new_pkg)
+    rename_package(list(old_pkgs), new_pkg)
