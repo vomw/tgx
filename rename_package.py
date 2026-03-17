@@ -56,20 +56,15 @@ def rename_package(old_package, new_package):
             new_dir = os.path.join(source_root, new_path_rel)
             print(f"Moving source files: {old_dir} -> {new_dir}")
 
+            temp_dir = old_dir + '__temp__'
+            if os.path.exists(temp_dir):
+                shutil.rmtree(temp_dir)
+            
+            shutil.move(old_dir, temp_dir)
+            
             os.makedirs(os.path.dirname(new_dir), exist_ok=True)
-
-            if os.path.exists(new_dir):
-                for item in os.listdir(old_dir):
-                    s = os.path.join(old_dir, item)
-                    d = os.path.join(new_dir, item)
-                    if os.path.isdir(s):
-                        shutil.copytree(s, d, dirs_exist_ok=True)
-                        shutil.rmtree(s)
-                    else:
-                        shutil.move(s, d)
-                os.rmdir(old_dir)
-            else:
-                shutil.move(old_dir, new_dir)
+            
+            shutil.move(temp_dir, new_dir)
 
             parts = old_path_rel.split(os.sep)
             for i in range(len(parts), 0, -1):
