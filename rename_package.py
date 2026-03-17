@@ -32,7 +32,7 @@ def rename_package(old_package, new_package):
     )
 
     for root, dirs, files in os.walk("."):
-        if ".git" in root or "build" in root:
+        if ".git" in root:
             continue
         for file in files:
             if file.endswith(extensions_to_process):
@@ -45,7 +45,7 @@ def rename_package(old_package, new_package):
 
     source_roots = []
     for root, dirs, files in os.walk("."):
-        if ".git" in root or "build" in root:
+        if ".git" in root:
             continue
         if root.endswith(os.sep + "java") or root.endswith(os.sep + "kotlin"):
             source_roots.append(root)
