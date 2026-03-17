@@ -16,7 +16,6 @@ jobs:
       TERM: xterm
 
     steps:
-      # ─── 1. Checkout repositories ─────────────────────────────────────────
       - name: Checkout target repository
         uses: actions/checkout@v4
         with:
@@ -25,12 +24,13 @@ jobs:
           submodules: false
           lfs: true
 
+
       - name: Checkout helper scripts
         uses: actions/checkout@v4
         with:
           path: helpers
 
-      # ─── 2. Java 21 ────────────────────────────────────────────────────────
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -38,10 +38,11 @@ jobs:
           distribution: 'temurin'
           cache: gradle
 
-      # ─── 3. Android SDK + NDK + CMake ──────────────────────────────────────
+
       - name: Set up Android SDK
         id: setup-android
         uses: android-actions/setup-android@v3
+
 
       - name: Install NDK and Build Tools
         run: |
@@ -69,12 +70,13 @@ jobs:
           echo "ANDROID_SDK_ROOT=${ANDROID_HOME}" >> $GITHUB_ENV
           echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/$PRIMARY_NDK" >> $GITHUB_ENV
 
+
       - name: Install System Dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y yasm nasm wget unzip git python3 pkg-config libtool gettext ninja-build meson gperf bison flex libunwind-dev libgl1-mesa-dev libgles2-mesa-dev libjpeg-dev libpng-dev libxml2-utils liblzma-dev libbz2-dev zlib1g-dev libgcrypt20-dev libfontconfig1-dev libfreetype6-dev libx11-dev libxext-dev libssl-dev libcurl4-openssl-dev
 
-      # ─── 4. Cache native build outputs ─────────────────────────────────────
+
       - name: Cache native libraries
         id: native-cache
         uses: actions/cache@v4
@@ -91,7 +93,7 @@ jobs:
           restore-keys: |
             native-v33-${{ runner.os }}-
 
-      # ─── 5. Setup and Build Dependencies ───────────────────────────────────
+
       - name: Setup Dependencies
         run: bash helpers/ci/setup_dependencies.sh
         env:
@@ -106,7 +108,12 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
-      # ─── 6. Build the release APK ──────────────────────────────────────────
+
+      - name: Rename Package
+        run: |
+          python rename_package.py "io.github.vomw.im" "io.github.vomw.im.square"
+
+
       - name: Build release APK
         run: bash helpers/ci/build_apk.sh
         env:
@@ -115,7 +122,7 @@ jobs:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID || '12345' }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH || 'abcdef0123456789abcdef0123456789' }}
 
-      # ─── 7. Sign the APK ───────────────────────────────────────────────────
+
       - name: Sign APK
         id: sign-apk
         run: bash helpers/ci/sign_apk.sh
@@ -125,7 +132,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
-      # ─── 8. Upload Artifact ────────────────────────────────────────────────
+
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
@@ -133,7 +140,7 @@ jobs:
           path: ${{ steps.sign-apk.outputs.final_name || 'app-release-signed.apk' }}
           retention-days: 1
 
-      # ─── 9. (Optional) Create a GitHub Release ─────────────────────────────
+
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
@@ -142,3 +149,4 @@ jobs:
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
