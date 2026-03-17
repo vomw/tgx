@@ -18,21 +18,12 @@ def replace_in_file(file_path, old_str, new_string):
 def rename_package(old_packages, new_package):
     print(f"Renaming packages {old_packages} to {new_package}...")
     
+    # Define file types to process
     extensions_to_process = ('.java', '.kt', '.xml', '.gradle', '.kts', '.pro', '.json', '.sh', '.c', '.cpp', '.h', '.cmake')
     
+    # First, move all directories
     for old_package in old_packages:
-        print(f"Processing old package: {old_package}")
-        # 1. Replace strings in all relevant files
-        for root, dirs, files in os.walk('.'):
-            if '.git' in root:
-                continue
-            for file in files:
-                if file.endswith(extensions_to_process):
-                    file_path = os.path.join(root, file)
-                    if replace_in_file(file_path, old_package, new_package):
-                        print(f"Updated: {file_path}")
-
-        # 2. Rename directory structure
+        print(f"Processing directory moves for old package: {old_package}")
         old_path_rel = old_package.replace('.', os.sep)
         new_path_rel = new_package.replace('.', os.sep)
         
@@ -68,6 +59,19 @@ def rename_package(old_packages, new_package):
                     if os.path.exists(parent_to_check) and not os.listdir(parent_to_check):
                         os.rmdir(parent_to_check)
                         print(f"Removed empty directory: {parent_to_check}")
+
+    # Second, replace all strings
+    for old_package in old_packages:
+        print(f"Processing string replacements for old package: {old_package}")
+        for root, dirs, files in os.walk('.'):
+            if '.git' in root:
+                continue
+            for file in files:
+                if file.endswith(extensions_to_process):
+                    file_path = os.path.join(root, file)
+                    if replace_in_file(file_path, old_package, new_package):
+                        print(f"Updated: {file_path}")
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
