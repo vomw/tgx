@@ -109,9 +109,9 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
 
-      # - name: Rename Package
-      #   run: |
-      #     python rename_package.py "io.github.vomw.im" "io.github.vomw.im.square"
+      - name: Rename Package
+        run: |
+          python rename_package.py "io.github.vomw.im" "io.github.vomw.im.square"
 
 
       - name: Build release APK
