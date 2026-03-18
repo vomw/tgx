@@ -1,51 +1,43 @@
 import os
 import sys
 import shutil
+import re
 
-def replace_in_file(file_path, old_str, new_string):
-    try:
-        with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
-            content = f.read()
-        if old_str in content:
-            new_content = content.replace(old_str, new_string)
-            with open(file_path, 'w', encoding='utf-8') as f:
-                f.write(new_content)
-            return True
-    except Exception as e:
-        print(f"Error processing {file_path}: {e}")
-    return False
+def multiple_replace(text, adict):
+    if not adict:
+        return text
+    # Sort keys by length descending to match longest possible strings first
+    keys = sorted(adict.keys(), key=len, reverse=True)
+    regex = re.compile("|".join(map(re.escape, keys)))
+    return regex.sub(lambda match: adict[match.group(0)], text)
 
 def fix_buildSrc_files(new_package):
     print("Fixing buildSrc source files...")
     new_path_part = new_package.replace('.', '/')
     
-    # Define all possible old package names (dot and slash notations)
-    # The order matters for replacement to avoid partial matches on dot notation affecting slash notation.
-    # It's safer to have full dot/slash strings here.
-    old_package_variants = [
+    old_package_dots = [
+        "io.github.vomw.im.square",
         "io.github.vomw.im",
+        "org.thunderdog.challegram"
+    ]
+    old_package_slashes = [
+        "io/github/vomw/im/square",
         "io/github/vomw/im",
-        "org.thunderdog.challegram",
-        "org/thunderdog/challegram",
-        # Include this for safety, based on previous log analysis, to ensure no lingering partial renames
-        "io.github.vomw.im.square", 
-        "io/github/vomw/im/square"
+        "org/thunderdog/challegram"
     ]
     
     replacements = {}
-    for old_variant in old_package_variants:
-        # For dot notation, create replacements for package and import statements
-        if '.' in old_variant and '/' not in old_variant:
-            replacements[f"package {old_variant}"] = f"package {new_package}"
-            replacements[f"import {old_variant}"] = f"import {new_package}"
+    for old_dot in old_package_dots:
+        if old_dot == new_package: continue
+        replacements[f"package {old_dot}"] = f"package {new_package}"
+        replacements[f"import {old_dot}"] = f"import {new_package}"
+        replacements[old_dot] = new_package
         
-        # For both dot and slash, create general string replacements
-        replacements[old_variant] = new_package if '.' in old_variant else new_path_part
-
-        # Handle specific hardcoded file paths that use package names
-        replacements[f"app/src/main/java/{old_variant.replace('.', '/')}/"] = f"app/src/main/java/{new_path_part}/"
-        replacements[f"app/src/main/kotlin/{old_variant.replace('.', '/')}/"] = f"app/src/main/kotlin/{new_path_part}/"
-
+    for old_slash in old_package_slashes:
+        if old_slash == new_path_part: continue
+        replacements[f"app/src/main/java/{old_slash}/"] = f"app/src/main/java/{new_path_part}/"
+        replacements[f"app/src/main/kotlin/{old_slash}/"] = f"app/src/main/kotlin/{new_path_part}/"
+        replacements[old_slash] = new_path_part
 
     for root, dirs, files in os.walk('buildSrc'):
         for file in files:
@@ -55,50 +47,50 @@ def fix_buildSrc_files(new_package):
                     with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
                         content = f.read()
                     
-                    original_content = content
-                    
-                    # Apply replacements. Iterate in reverse order of keys to handle longer matches first
-                    # e.g., "io.github.vomw.im.square" before "io.github.vomw.im"
-                    # However, with distinct string matching, this isn't strictly necessary for the current replacements.
-                    # It's more critical for regex-based replacements. For literal string.replace, order doesn't matter much
-                    # unless one string is a substring of another and you want specific behavior.
-                    # Here, we're replacing full package names, so simple iteration is fine.
-                    
-                    for old_str, new_str in replacements.items():
-                        content = content.replace(old_str, new_str)
+                    new_content = multiple_replace(content, replacements)
                         
-                    if content != original_content:
+                    if new_content != content:
                         print(f"Patched buildSrc file: {file_path}")
                         with open(file_path, 'w', encoding='utf-8') as f:
-                            f.write(content)
+                            f.write(new_content)
                 except Exception as e:
                     print(f"Error patching {file_path}: {e}")
 
 def rename_package(old_packages, new_package):
     print(f"Renaming packages {old_packages} to {new_package}...")
+    new_path_part = new_package.replace('.', os.sep)
     
-    # First, fix buildSrc tasks to ensure they point to the new locations and allow the build to proceed
+    # First, fix buildSrc tasks
     fix_buildSrc_files(new_package)
 
     extensions_to_process = ('.java', '.kt', '.xml', '.gradle', '.kts', '.pro', '.json', '.sh', '.c', '.cpp', '.h', '.cmake', '.txt')
     
+    # Filter out target from old packages to avoid self-moves
+    old_packages = [p for p in old_packages if p != new_package]
+    # Sort by length descending to handle nested packages correctly
+    old_packages.sort(key=len, reverse=True)
+
     # Move all directories
     for old_package in old_packages:
         print(f"Processing directory moves for old package: {old_package}")
         old_path_rel = old_package.replace('.', os.sep)
-        new_path_rel = new_package.replace('.', os.sep)
         
         source_roots = []
         for root, dirs, files in os.walk('.'):
-            if '.git' in root or 'build' in root or 'buildSrc' in root: # Exclude build and buildSrc dirs from main moves
+            if '.git' in root or 'build' in root or 'buildSrc' in root:
                 continue
             if root.endswith(os.sep + 'java') or root.endswith(os.sep + 'kotlin'):
                 source_roots.append(root)
                 
         for source_root in source_roots:
-            old_dir = os.path.join(source_root, old_path_rel)
+            old_dir = os.path.normpath(os.path.join(source_root, old_path_rel))
+            new_dir = os.path.normpath(os.path.join(source_root, new_path_part))
+            
             if os.path.exists(old_dir):
-                new_dir = os.path.join(source_root, new_path_rel)
+                if old_dir == new_dir:
+                    print(f"Skip move: same directory {old_dir}")
+                    continue
+                    
                 print(f"Moving source files: {old_dir} -> {new_dir}")
                 
                 temp_dir = old_dir + '__temp__'
@@ -106,53 +98,65 @@ def rename_package(old_packages, new_package):
                     shutil.rmtree(temp_dir)
                 
                 shutil.move(old_dir, temp_dir)
-                
                 os.makedirs(os.path.dirname(new_dir), exist_ok=True)
                 
-                shutil.move(temp_dir, new_dir)
+                if os.path.exists(new_dir):
+                    # If new_dir already exists (e.g. from previous old_package move),
+                    # merge contents instead of moving the whole directory.
+                    for item in os.listdir(temp_dir):
+                        s = os.path.join(temp_dir, item)
+                        d = os.path.join(new_dir, item)
+                        if os.path.isdir(s):
+                            if os.path.exists(d):
+                                # Merge subdirectories
+                                for sub_item in os.listdir(s):
+                                    shutil.move(os.path.join(s, sub_item), os.path.join(d, sub_item))
+                                os.rmdir(s)
+                            else:
+                                shutil.move(s, d)
+                        else:
+                            shutil.move(s, d)
+                    shutil.rmtree(temp_dir)
+                else:
+                    shutil.move(temp_dir, new_dir)
 
-                parts = old_path_rel.split(os.sep)
-                for i in range(len(parts), 0, -1):
-                    parent_to_check = os.path.join(source_root, *parts[:i])
-                    if os.path.exists(parent_to_check) and not os.listdir(parent_to_check):
-                        os.rmdir(parent_to_check)
-                        print(f"Removed empty directory: {parent_to_check}")
+                # Cleanup empty parent directories
+                parent = os.path.dirname(old_dir)
+                while parent and parent != source_root:
+                    if os.path.exists(parent) and not os.listdir(parent):
+                        os.rmdir(parent)
+                        print(f"Removed empty directory: {parent}")
+                        parent = os.path.dirname(parent)
+                    else:
+                        break
 
-    # Replace all strings
-    for old_package in old_packages:
-        print(f"Processing string replacements for old package: {old_package}")
-        # Also include slash-delimited version for replacement
-        old_package_slash = old_package.replace('.', os.sep)
+    # Replace all strings in a single pass per file to avoid double replacement
+    for root, dirs, files in os.walk('.'):
+        if '.git' in root or 'build' in root or 'buildSrc' in root:
+            continue
+        for file in files:
+            if file.endswith(extensions_to_process):
+                file_path = os.path.join(root, file)
+                try:
+                    with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                        content = f.read()
+                    
+                    replacements = {}
+                    for old_pkg in old_packages:
+                        replacements[old_pkg] = new_package
+                        replacements[old_pkg.replace('.', os.sep)] = new_package.replace('.', os.sep)
+                        # Also handle forward slash specifically for CMake/json if os.sep is backslash
+                        if os.sep != '/':
+                            replacements[old_pkg.replace('.', '/')] = new_package.replace('.', '/')
 
-        for root, dirs, files in os.walk('.'):
-            if '.git' in root or 'build' in root or 'buildSrc' in root: # Exclude build and buildSrc dirs from main string replacements
-                continue
-            for file in files:
-                if file.endswith(extensions_to_process):
-                    file_path = os.path.join(root, file)
-                    # Replace both dot and slash versions
-                    modified_dot = False
-                    modified_slash = False
-                    try:
-                        with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
-                            content = f.read()
-                        
-                        original_content = content
+                    new_content = multiple_replace(content, replacements)
 
-                        if old_package in content:
-                            content = content.replace(old_package, new_package)
-                            modified_dot = True
-                        if old_package_slash in content:
-                            content = content.replace(old_package_slash, new_package.replace('.', os.sep))
-                            modified_slash = True
-
-                        if modified_dot or modified_slash:
-                            with open(file_path, 'w', encoding='utf-8') as f:
-                                f.write(content)
-                            print(f"Updated: {file_path}")
-                    except Exception as e:
-                        print(f"Error processing {file_path}: {e}")
-
+                    if new_content != content:
+                        with open(file_path, 'w', encoding='utf-8') as f:
+                            f.write(new_content)
+                        print(f"Updated: {file_path}")
+                except Exception as e:
+                    print(f"Error processing {file_path}: {e}")
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
@@ -160,11 +164,11 @@ if __name__ == "__main__":
         sys.exit(1)
     
     old_pkgs_str = sys.argv[1]
-    # Ensure both historical packages are always included
+    new_pkg = sys.argv[2]
+    
     old_pkgs_set = set(old_pkgs_str.split(','))
     old_pkgs_set.add("io.github.vomw.im")
     old_pkgs_set.add("org.thunderdog.challegram")
-    old_pkgs_set.add("io.github.vomw.im.square") # Handle potential previous rename artifacts
-
-    new_pkg = sys.argv[2]
+    old_pkgs_set.add("io.github.vomw.im.square")
+    
     rename_package(list(old_pkgs_set), new_pkg)
