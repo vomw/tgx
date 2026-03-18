@@ -20,24 +20,18 @@ def fix_buildSrc_files(new_package):
         "io.github.vomw.im",
         "org.thunderdog.challegram"
     ]
-    old_package_slashes = [
-        "io/github/vomw/im/square",
-        "io/github/vomw/im",
-        "org/thunderdog/challegram"
-    ]
     
     replacements = {}
     for old_dot in old_package_dots:
         if old_dot == new_package: continue
+        old_slash = old_dot.replace('.', '/')
+        
         replacements[f"package {old_dot}"] = f"package {new_package}"
         replacements[f"import {old_dot}"] = f"import {new_package}"
         replacements[old_dot] = new_package
-        
-    for old_slash in old_package_slashes:
-        if old_slash == new_path_part: continue
-        replacements[f"app/src/main/java/{old_slash}/"] = f"app/src/main/java/{new_path_part}/"
-        replacements[f"app/src/main/kotlin/{old_slash}/"] = f"app/src/main/kotlin/{new_path_part}/"
         replacements[old_slash] = new_path_part
+        # JNI underscore notation
+        replacements[old_dot.replace('.', '_')] = new_package.replace('.', '_')
 
     for root, dirs, files in os.walk('buildSrc'):
         for file in files:
@@ -58,15 +52,15 @@ def fix_buildSrc_files(new_package):
 
 def rename_package(old_packages, new_package):
     print(f"Renaming packages {old_packages} to {new_package}...")
-    new_path_part = new_package.replace('.', os.sep)
+    new_path_rel = new_package.replace('.', os.sep)
     
     # First, fix buildSrc tasks
     fix_buildSrc_files(new_package)
 
-    extensions_to_process = ('.java', '.kt', '.xml', '.gradle', '.kts', '.pro', '.json', '.sh', '.c', '.cpp', '.h', '.cmake', '.txt')
+    extensions_to_process = ('.java', '.kt', '.xml', '.gradle', '.kts', '.pro', '.json', '.sh', '.c', '.cpp', '.h', '.cmake', '.txt', '.md', '.yml', '.yaml', '.gitignore')
     
     # Filter out target from old packages to avoid self-moves
-    old_packages = [p for p in old_packages if p != new_package]
+    old_packages = [p for p in old_packages if p != new_package and p]
     # Sort by length descending to handle nested packages correctly
     old_packages.sort(key=len, reverse=True)
 
@@ -77,14 +71,16 @@ def rename_package(old_packages, new_package):
         
         source_roots = []
         for root, dirs, files in os.walk('.'):
-            if '.git' in root or 'build' in root or 'buildSrc' in root:
+            # Better path exclusion
+            path_parts = root.split(os.sep)
+            if '.git' in path_parts or 'build' in path_parts or 'buildSrc' in path_parts:
                 continue
             if root.endswith(os.sep + 'java') or root.endswith(os.sep + 'kotlin'):
                 source_roots.append(root)
                 
         for source_root in source_roots:
             old_dir = os.path.normpath(os.path.join(source_root, old_path_rel))
-            new_dir = os.path.normpath(os.path.join(source_root, new_path_part))
+            new_dir = os.path.normpath(os.path.join(source_root, new_path_rel))
             
             if os.path.exists(old_dir):
                 if old_dir == new_dir:
@@ -101,19 +97,15 @@ def rename_package(old_packages, new_package):
                 os.makedirs(os.path.dirname(new_dir), exist_ok=True)
                 
                 if os.path.exists(new_dir):
-                    # If new_dir already exists (e.g. from previous old_package move),
-                    # merge contents instead of moving the whole directory.
+                    # Merge contents
                     for item in os.listdir(temp_dir):
                         s = os.path.join(temp_dir, item)
                         d = os.path.join(new_dir, item)
-                        if os.path.isdir(s):
-                            if os.path.exists(d):
-                                # Merge subdirectories
-                                for sub_item in os.listdir(s):
-                                    shutil.move(os.path.join(s, sub_item), os.path.join(d, sub_item))
-                                os.rmdir(s)
-                            else:
-                                shutil.move(s, d)
+                        if os.path.exists(d) and os.path.isdir(d) and os.path.isdir(s):
+                            # Recursively move items
+                            for sub_item in os.listdir(s):
+                                shutil.move(os.path.join(s, sub_item), os.path.join(d, sub_item))
+                            os.rmdir(s)
                         else:
                             shutil.move(s, d)
                     shutil.rmtree(temp_dir)
@@ -130,25 +122,29 @@ def rename_package(old_packages, new_package):
                     else:
                         break
 
-    # Replace all strings in a single pass per file to avoid double replacement
+    # Replace all strings
+    replacements = {}
+    for old_pkg in old_packages:
+        if not old_pkg: continue
+        # Dot notation
+        replacements[old_pkg] = new_package
+        # Slashes (handle both for cross-platform files)
+        replacements[old_pkg.replace('.', '/')] = new_package.replace('.', '/')
+        replacements[old_pkg.replace('.', '\\')] = new_package.replace('.', '\\')
+        # Underscores (JNI)
+        replacements[old_pkg.replace('.', '_')] = new_package.replace('.', '_')
+
     for root, dirs, files in os.walk('.'):
-        if '.git' in root or 'build' in root or 'buildSrc' in root:
+        path_parts = root.split(os.sep)
+        if '.git' in path_parts or 'build' in path_parts or 'buildSrc' in path_parts:
             continue
         for file in files:
-            if file.endswith(extensions_to_process):
+            if file.endswith(extensions_to_process) or file == '.gitignore':
                 file_path = os.path.join(root, file)
                 try:
                     with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
                         content = f.read()
                     
-                    replacements = {}
-                    for old_pkg in old_packages:
-                        replacements[old_pkg] = new_package
-                        replacements[old_pkg.replace('.', os.sep)] = new_package.replace('.', os.sep)
-                        # Also handle forward slash specifically for CMake/json if os.sep is backslash
-                        if os.sep != '/':
-                            replacements[old_pkg.replace('.', '/')] = new_package.replace('.', '/')
-
                     new_content = multiple_replace(content, replacements)
 
                     if new_content != content:
