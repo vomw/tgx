@@ -19,19 +19,33 @@ def fix_buildSrc_files(new_package):
     print("Fixing buildSrc source files...")
     new_path_part = new_package.replace('.', '/')
     
-    # We want to replace these strings in all buildSrc source files
-    replacements = {
-        "app/src/main/java/io/github/vomw/im/": f"app/src/main/java/{new_path_part}/",
-        "app/src/main/java/org/thunderdog/challegram/": f"app/src/main/java/{new_path_part}/",
-        "package io.github.vomw.im": f"package {new_package}",
-        "import io.github.vomw.im": f"import {new_package}",
-    }
-    
-    # Simple strings to replace (risky if too short, but io.github.vomw.im is unique enough)
-    string_replacements = [
-        ("io.github.vomw.im", new_package),
-        ("org.thunderdog.challegram", new_package)
+    # Define all possible old package names (dot and slash notations)
+    # The order matters for replacement to avoid partial matches on dot notation affecting slash notation.
+    # It's safer to have full dot/slash strings here.
+    old_package_variants = [
+        "io.github.vomw.im",
+        "io/github/vomw/im",
+        "org.thunderdog.challegram",
+        "org/thunderdog/challegram",
+        # Include this for safety, based on previous log analysis, to ensure no lingering partial renames
+        "io.github.vomw.im.square", 
+        "io/github/vomw/im/square"
     ]
+    
+    replacements = {}
+    for old_variant in old_package_variants:
+        # For dot notation, create replacements for package and import statements
+        if '.' in old_variant and '/' not in old_variant:
+            replacements[f"package {old_variant}"] = f"package {new_package}"
+            replacements[f"import {old_variant}"] = f"import {new_package}"
+        
+        # For both dot and slash, create general string replacements
+        replacements[old_variant] = new_package if '.' in old_variant else new_path_part
+
+        # Handle specific hardcoded file paths that use package names
+        replacements[f"app/src/main/java/{old_variant.replace('.', '/')}/"] = f"app/src/main/java/{new_path_part}/"
+        replacements[f"app/src/main/kotlin/{old_variant.replace('.', '/')}/"] = f"app/src/main/kotlin/{new_path_part}/"
+
 
     for root, dirs, files in os.walk('buildSrc'):
         for file in files:
@@ -43,13 +57,15 @@ def fix_buildSrc_files(new_package):
                     
                     original_content = content
                     
-                    # Apply path replacements first
-                    for old, new in replacements.items():
-                        content = content.replace(old, new)
+                    # Apply replacements. Iterate in reverse order of keys to handle longer matches first
+                    # e.g., "io.github.vomw.im.square" before "io.github.vomw.im"
+                    # However, with distinct string matching, this isn't strictly necessary for the current replacements.
+                    # It's more critical for regex-based replacements. For literal string.replace, order doesn't matter much
+                    # unless one string is a substring of another and you want specific behavior.
+                    # Here, we're replacing full package names, so simple iteration is fine.
                     
-                    # Apply general string replacements
-                    for old, new in string_replacements:
-                        content = content.replace(old, new)
+                    for old_str, new_str in replacements.items():
+                        content = content.replace(old_str, new_str)
                         
                     if content != original_content:
                         print(f"Patched buildSrc file: {file_path}")
@@ -64,7 +80,7 @@ def rename_package(old_packages, new_package):
     # First, fix buildSrc tasks to ensure they point to the new locations and allow the build to proceed
     fix_buildSrc_files(new_package)
 
-    extensions_to_process = ('.java', '.kt', '.xml', '.gradle', '.kts', '.pro', '.json', '.sh', '.c', '.cpp', '.h', '.cmake')
+    extensions_to_process = ('.java', '.kt', '.xml', '.gradle', '.kts', '.pro', '.json', '.sh', '.c', '.cpp', '.h', '.cmake', '.txt')
     
     # Move all directories
     for old_package in old_packages:
@@ -74,7 +90,7 @@ def rename_package(old_packages, new_package):
         
         source_roots = []
         for root, dirs, files in os.walk('.'):
-            if '.git' in root:
+            if '.git' in root or 'build' in root or 'buildSrc' in root: # Exclude build and buildSrc dirs from main moves
                 continue
             if root.endswith(os.sep + 'java') or root.endswith(os.sep + 'kotlin'):
                 source_roots.append(root)
@@ -105,14 +121,37 @@ def rename_package(old_packages, new_package):
     # Replace all strings
     for old_package in old_packages:
         print(f"Processing string replacements for old package: {old_package}")
+        # Also include slash-delimited version for replacement
+        old_package_slash = old_package.replace('.', os.sep)
+
         for root, dirs, files in os.walk('.'):
-            if '.git' in root:
+            if '.git' in root or 'build' in root or 'buildSrc' in root: # Exclude build and buildSrc dirs from main string replacements
                 continue
             for file in files:
                 if file.endswith(extensions_to_process):
                     file_path = os.path.join(root, file)
-                    if replace_in_file(file_path, old_package, new_package):
-                        print(f"Updated: {file_path}")
+                    # Replace both dot and slash versions
+                    modified_dot = False
+                    modified_slash = False
+                    try:
+                        with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                            content = f.read()
+                        
+                        original_content = content
+
+                        if old_package in content:
+                            content = content.replace(old_package, new_package)
+                            modified_dot = True
+                        if old_package_slash in content:
+                            content = content.replace(old_package_slash, new_package.replace('.', os.sep))
+                            modified_slash = True
+
+                        if modified_dot or modified_slash:
+                            with open(file_path, 'w', encoding='utf-8') as f:
+                                f.write(content)
+                            print(f"Updated: {file_path}")
+                    except Exception as e:
+                        print(f"Error processing {file_path}: {e}")
 
 
 if __name__ == "__main__":
@@ -122,10 +161,10 @@ if __name__ == "__main__":
     
     old_pkgs_str = sys.argv[1]
     # Ensure both historical packages are always included
-    old_pkgs = set(old_pkgs_str.split(','))
-    old_pkgs.add("io.github.vomw.im")
-    old_pkgs.add("org.thunderdog.challegram")
-    old_pkgs.add("io.github.vomw.im.square") # Handle potential previous rename artifacts
+    old_pkgs_set = set(old_pkgs_str.split(','))
+    old_pkgs_set.add("io.github.vomw.im")
+    old_pkgs_set.add("org.thunderdog.challegram")
+    old_pkgs_set.add("io.github.vomw.im.square") # Handle potential previous rename artifacts
 
     new_pkg = sys.argv[2]
-    rename_package(list(old_pkgs), new_pkg)
+    rename_package(list(old_pkgs_set), new_pkg)
