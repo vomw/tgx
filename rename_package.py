@@ -15,33 +15,54 @@ def replace_in_file(file_path, old_str, new_string):
         print(f"Error processing {file_path}: {e}")
     return False
 
-def fix_buildSrc_paths(new_package):
-    print("Fixing hardcoded paths in buildSrc...")
+def fix_buildSrc_files(new_package):
+    print("Fixing buildSrc source files...")
     new_path_part = new_package.replace('.', '/')
     
-    tasks_to_fix = [
-        "buildSrc/src/main/kotlin/tgx/gradle/task/CheckEmojiKeyboardTask.kt",
-        "buildSrc/src/main/kotlin/tgx/gradle/task/GenerateResourcesAndThemesTask.kt"
-    ]
+    # We want to replace these strings in all buildSrc source files
+    replacements = {
+        "app/src/main/java/io/github/vomw/im/": f"app/src/main/java/{new_path_part}/",
+        "app/src/main/java/org/thunderdog/challegram/": f"app/src/main/java/{new_path_part}/",
+        "package io.github.vomw.im": f"package {new_package}",
+        "import io.github.vomw.im": f"import {new_package}",
+    }
     
-    for task_file in tasks_to_fix:
-        if os.path.exists(task_file):
-            print(f"Patching {task_file}")
-            with open(task_file, 'r', encoding='utf-8', errors='ignore') as f:
-                content = f.read()
-            
-            # This is fragile, but necessary given the hardcoded paths
-            content = content.replace("app/src/main/java/io/github/vomw/im/", f"app/src/main/java/{new_path_part}/")
-            content = content.replace("app/src/main/java/org/thunderdog/challegram/", f"app/src/main/java/{new_path_part}/")
+    # Simple strings to replace (risky if too short, but io.github.vomw.im is unique enough)
+    string_replacements = [
+        ("io.github.vomw.im", new_package),
+        ("org.thunderdog.challegram", new_package)
+    ]
 
-            with open(task_file, 'w', encoding='utf-8') as f:
-                f.write(content)
+    for root, dirs, files in os.walk('buildSrc'):
+        for file in files:
+            if file.endswith('.kt') or file.endswith('.java'):
+                file_path = os.path.join(root, file)
+                try:
+                    with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                        content = f.read()
+                    
+                    original_content = content
+                    
+                    # Apply path replacements first
+                    for old, new in replacements.items():
+                        content = content.replace(old, new)
+                    
+                    # Apply general string replacements
+                    for old, new in string_replacements:
+                        content = content.replace(old, new)
+                        
+                    if content != original_content:
+                        print(f"Patched buildSrc file: {file_path}")
+                        with open(file_path, 'w', encoding='utf-8') as f:
+                            f.write(content)
+                except Exception as e:
+                    print(f"Error patching {file_path}: {e}")
 
 def rename_package(old_packages, new_package):
     print(f"Renaming packages {old_packages} to {new_package}...")
     
-    # First, fix hardcoded paths in buildSrc tasks
-    fix_buildSrc_paths(new_package)
+    # First, fix buildSrc tasks to ensure they point to the new locations and allow the build to proceed
+    fix_buildSrc_files(new_package)
 
     extensions_to_process = ('.java', '.kt', '.xml', '.gradle', '.kts', '.pro', '.json', '.sh', '.c', '.cpp', '.h', '.cmake')
     
@@ -104,6 +125,7 @@ if __name__ == "__main__":
     old_pkgs = set(old_pkgs_str.split(','))
     old_pkgs.add("io.github.vomw.im")
     old_pkgs.add("org.thunderdog.challegram")
+    old_pkgs.add("io.github.vomw.im.square") # Handle potential previous rename artifacts
 
     new_pkg = sys.argv[2]
     rename_package(list(old_pkgs), new_pkg)
