@@ -112,7 +112,7 @@ jobs:
 
       - name: Rename Package
         run: |
-          python helpers/ci/rename_package.py "org.thunderdog.challegram" "no.such.chat"
+          python helpers/ci/rename_package.py "org.thunderdog.challegram" "i.love.bigbrother"
           git status
 
 

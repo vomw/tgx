@@ -92,8 +92,8 @@ telegram.api_hash=$TELEGRAM_API_HASH
 # app.id=org.example.tgx # when not specify 
 # app.id=org.thunderdog.challegram
 # other app.id require changing source code
-app.id=no.such.chat
-app.name=No Such Chat
+app.id=i.love.bigbrother
+app.name=I Love BigBrother
 app.download_url=https://github.com/$GITHUB_REPOSITORY
 app.sources_url=https://github.com/$GITHUB_REPOSITORY
 keystore.file=$(pwd)/$KS_PROP_FILE

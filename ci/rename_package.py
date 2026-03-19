@@ -18,7 +18,7 @@ def fix_buildSrc_files(new_package):
     old_package_dots = [
         # "io.github.vomw.im.square",
         # "io.github.vomw.im",
-        # "org.thunderdog.challegram"
+        "org.thunderdog.challegram"
     ]
     
     replacements = {}
