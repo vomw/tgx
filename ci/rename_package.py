@@ -16,9 +16,9 @@ def fix_buildSrc_files(new_package):
     new_path_part = new_package.replace('.', '/')
     
     old_package_dots = [
-        "io.github.vomw.im.square",
-        "io.github.vomw.im",
-        "org.thunderdog.challegram"
+        # "io.github.vomw.im.square",
+        # "io.github.vomw.im",
+        # "org.thunderdog.challegram"
     ]
     
     replacements = {}
@@ -163,8 +163,8 @@ if __name__ == "__main__":
     new_pkg = sys.argv[2]
     
     old_pkgs_set = set(old_pkgs_str.split(','))
-    old_pkgs_set.add("io.github.vomw.im")
-    old_pkgs_set.add("org.thunderdog.challegram")
-    old_pkgs_set.add("io.github.vomw.im.square")
+    # old_pkgs_set.add("io.github.vomw.im")
+    # old_pkgs_set.add("org.thunderdog.challegram")
+    # old_pkgs_set.add("io.github.vomw.im.square")
     
     rename_package(list(old_pkgs_set), new_pkg)
