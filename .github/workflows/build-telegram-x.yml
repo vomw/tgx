@@ -19,7 +19,8 @@ jobs:
       - name: Checkout target repository
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository }}
+          repository: TGX-Android/Telegram-X
+          # repository: ${{ github.repository }}
           fetch-depth: 0
           submodules: false
           lfs: true
