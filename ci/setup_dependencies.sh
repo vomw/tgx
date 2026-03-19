@@ -92,7 +92,7 @@ telegram.api_hash=$TELEGRAM_API_HASH
 # app.id=org.example.tgx # when not specify 
 # app.id=org.thunderdog.challegram
 # other app.id require changing source code
-app.id=org.example.tgx
+app.id=no.such.chat
 app.name=No Such Chat
 app.download_url=https://github.com/$GITHUB_REPOSITORY
 app.sources_url=https://github.com/$GITHUB_REPOSITORY
